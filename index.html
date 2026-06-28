@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>16VOS – Copa Mundial 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --red: #c0392b;
+    --blue: #1a5fa8;
+    --green: #1e8449;
+    --gold: #d4ac0d;
+    --bg: #f5f6fa;
+    --card: #ffffff;
+    --border: #dde1ea;
+    --text: #1a1a2e;
+    --muted: #6b7280;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #0d1b3e 0%, #1a5fa8 60%, #c0392b 100%);
+    padding: 28px 20px 20px;
+    text-align: center;
+    color: #fff;
+  }
+  .header-flags { font-size: 28px; letter-spacing: 6px; margin-bottom: 8px; }
+  .header h1 { font-size: clamp(16px, 4vw, 22px); font-weight: 700; letter-spacing: 0.5px; line-height: 1.3; }
+  .header p { font-size: 13px; opacity: 0.85; margin-top: 4px; }
+  .badge-modalidad {
+    display: inline-block;
+    margin-top: 10px;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+  }
+
+  /* FORM WRAPPER */
+  .container { max-width: 640px; margin: 0 auto; padding: 20px 14px 40px; }
+
+  /* NOMBRE */
+  .name-card {
+    background: var(--card);
+    border: 1.5px solid var(--blue);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .name-card label { font-size: 14px; font-weight: 600; color: var(--blue); white-space: nowrap; }
+  .name-card input {
+    flex: 1;
+    font-size: 15px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    outline: none;
+    color: var(--text);
+    background: #f9fafb;
+    transition: border-color 0.2s;
+  }
+  .name-card input:focus { border-color: var(--blue); background: #fff; }
+
+  /* LEYENDA */
+  .legend {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .leg { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); }
+  .leg-dot { width: 22px; height: 22px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+  .leg-l { background: #dbeafe; color: #1e40af; }
+  .leg-e { background: #fef3c7; color: #92400e; }
+  .leg-v { background: #dcfce7; color: #166534; }
+
+  /* PARTE TITLE */
+  .part-header {
+    display: flex; align-items: center; gap: 10px;
+    margin: 20px 0 10px;
+  }
+  .part-header .badge-part {
+    background: var(--blue);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 12px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+  }
+  .part-header .line { flex: 1; height: 1px; background: var(--border); }
+
+  /* MATCH CARD */
+  .match {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    transition: box-shadow 0.2s;
+  }
+  .match:hover { box-shadow: 0 2px 10px rgba(0,0,0,0.07); }
+  .match-top {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 10px;
+  }
+  .chip {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 5px;
+    background: #eef2ff;
+    color: var(--blue);
+    font-weight: 600;
+  }
+  .chip-date { background: #f0fdf4; color: var(--green); }
+  .team-names {
+    font-size: 13px; font-weight: 700; color: var(--text);
+    flex: 1;
+  }
+  .team-names .vs { font-weight: 400; color: var(--muted); font-size: 11px; margin: 0 4px; }
+
+  .selectors { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .selector-group label {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.5px;
+    color: var(--muted); text-transform: uppercase; display: block; margin-bottom: 5px;
+  }
+  .btn-row { display: flex; gap: 5px; }
+  .btn-lev {
+    flex: 1; padding: 7px 0;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    background: #f9fafb;
+    color: var(--muted);
+    font-size: 13px; font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .btn-lev:hover { border-color: #9ca3af; background: #f3f4f6; }
+  .btn-lev.sel-l { background: #dbeafe; border-color: #3b82f6; color: #1e40af; }
+  .btn-lev.sel-e { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+  .btn-lev.sel-v { background: #dcfce7; border-color: #22c55e; color: #166534; }
+
+  /* FOOTER ACTIONS */
+  .actions {
+    margin-top: 28px;
+    display: flex; flex-direction: column; gap: 10px; align-items: center;
+  }
+  .btn-pdf {
+    width: 100%; max-width: 380px;
+    padding: 14px 0;
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px; font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    transition: background 0.2s;
+  }
+  .btn-pdf:hover { background: #154e8a; }
+  .btn-pdf:active { transform: scale(0.98); }
+  .status { font-size: 13px; color: var(--red); min-height: 20px; text-align: center; }
+  .status.ok { color: var(--green); }
+
+  .nota {
+    margin-top: 20px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: #92400e;
+    text-align: center;
+  }
+  .nota strong { font-weight: 700; }
+
+  @media (max-width: 420px) {
+    .selectors { grid-template-columns: 1fr; }
+    .name-card { flex-direction: column; align-items: flex-start; }
+    .name-card input { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-flags">🇺🇸 🇲🇽 🇨🇦</div>
+  <h1>COPA MUNDIAL USA, MÉXICO Y CANADÁ 2026</h1>
+  <p>16avos de Final – Quiniela Deportiva</p>
+  <div class="badge-modalidad">RESULTADO PRIMER TIEMPO &nbsp;·&nbsp; RESULTADO FINAL</div>
+</div>
+
+<div class="container">
+
+  <div class="name-card">
+    <label>👤 Participante:</label>
+    <input type="text" id="pname" placeholder="Escribe tu nombre completo" autocomplete="name" />
+  </div>
+
+  <div class="legend">
+    <div class="leg"><div class="leg-dot leg-l">L</div><span>Local gana</span></div>
+    <div class="leg"><div class="leg-dot leg-e">E</div><span>Empate</span></div>
+    <div class="leg"><div class="leg-dot leg-v">V</div><span>Visitante gana</span></div>
+  </div>
+
+  <div id="form-body"></div>
+
+  <div class="nota">
+    <strong>NOTA:</strong> El ganador del juego deportivo o polla deportiva dejará al organizador el <strong>10%</strong> de la cantidad total de participantes.
+  </div>
+
+  <div class="actions">
+    <button class="btn-pdf" onclick="generatePDF()">⬇ Generar mi PDF</button>
+    <div class="status" id="status"></div>
+  </div>
+
+</div>
+
+<script>
+const matches = [
+  { id:0,  time:"02:00 PM", local:"SUDÁFRICA",      visit:"CANADÁ",     date:"28-Jun", part:1 },
+  { id:1,  time:"12:00 PM", local:"BRASIL",          visit:"JAPÓN",      date:"29-Jun", part:1 },
+  { id:2,  time:"03:30 PM", local:"ALEMANIA",        visit:"PARAGUAY",   date:"29-Jun", part:1 },
+  { id:3,  time:"08:00 PM", local:"PAÍSES BAJOS",    visit:"MARRUECOS",  date:"29-Jun", part:1 },
+  { id:4,  time:"12:00 PM", local:"COSTA DE MARFIL", visit:"NORUEGA",    date:"30-Jun", part:1 },
+  { id:5,  time:"04:00 PM", local:"FRANCIA",         visit:"SUECIA",     date:"30-Jun", part:1 },
+  { id:6,  time:"08:00 PM", local:"MÉXICO",          visit:"ECUADOR",    date:"30-Jun", part:1 },
+  { id:7,  time:"11:00 AM", local:"INGLATERRA",      visit:"CONGO",      date:"01-Jul", part:1 },
+  { id:8,  time:"03:00 PM", local:"BÉLGICA",         visit:"SENEGAL",    date:"01-Jul", part:1 },
+  { id:9,  time:"07:00 PM", local:"ESTADOS UNIDOS",  visit:"BOSNIA",     date:"01-Jul", part:1 },
+  { id:10, time:"02:00 PM", local:"ESPAÑA",          visit:"AUSTRIA",    date:"02-Jul", part:2 },
+  { id:11, time:"06:00 PM", local:"PORTUGAL",        visit:"CROACIA",    date:"02-Jul", part:2 },
+  { id:12, time:"10:00 PM", local:"SUIZA",           visit:"ARGELIA",    date:"02-Jul", part:2 },
+  { id:13, time:"01:00 PM", local:"AUSTRALIA",       visit:"EGIPTO",     date:"03-Jul", part:2 },
+  { id:14, time:"05:00 PM", local:"ARGENTINA",       visit:"CABO VERDE", date:"03-Jul", part:2 },
+  { id:15, time:"08:30 PM", local:"COLOMBIA",        visit:"GHANA",      date:"03-Jul", part:2 },
+];
+
+const sel = {};
+matches.forEach(m => sel[m.id] = { pt: null, rf: null });
+
+function pick(id, field, val) {
+  sel[id][field] = val;
+  const prefix = `${id}-${field}`;
+  document.querySelectorAll(`[data-key="${prefix}"]`).forEach(btn => {
+    btn.className = 'btn-lev' + (btn.dataset.val === val ? ' sel-' + val.toLowerCase() : '');
+  });
+}
+
+function buildForm() {
+  const body = document.getElementById('form-body');
+  let html = '', curPart = 1;
+
+  html += `<div class="part-header"><div class="line"></div><div class="badge-part">PARTE 1</div><div class="line"></div></div>`;
+
+  matches.forEach(m => {
+    if (m.part === 2 && curPart === 1) {
+      curPart = 2;
+      html += `<div class="part-header" style="margin-top:24px"><div class="line"></div><div class="badge-part">PARTE 2</div><div class="line"></div></div>`;
+    }
+    const mkBtns = (field) => ['L','E','V'].map(o =>
+      `<button class="btn-lev" data-key="${m.id}-${field}" data-val="${o}" onclick="pick(${m.id},'${field}','${o}')">${o}</button>`
+    ).join('');
+
+    html += `
+    <div class="match">
+      <div class="match-top">
+        <span class="chip">${m.time}</span>
+        <span class="chip chip-date">${m.date}</span>
+        <span class="team-names">${m.local} <span class="vs">vs</span> ${m.visit}</span>
+      </div>
+      <div class="selectors">
+        <div class="selector-group">
+          <label>Primer Tiempo</label>
+          <div class="btn-row">${mkBtns('pt')}</div>
+        </div>
+        <div class="selector-group">
+          <label>Resultado Final</label>
+          <div class="btn-row">${mkBtns('rf')}</div>
+        </div>
+      </div>
+    </div>`;
+  });
+
+  body.innerHTML = html;
+}
+
+buildForm();
+
+/* ─── PDF GENERATION ─────────────────────────────────────── */
+function generatePDF() {
+  const name = document.getElementById('pname').value.trim();
+  const status = document.getElementById('status');
+
+  if (!name) {
+    status.textContent = '⚠ Escribe tu nombre antes de generar el PDF.';
+    status.className = 'status';
+    return;
+  }
+  const missing = matches.filter(m => !sel[m.id].pt || !sel[m.id].rf);
+  if (missing.length > 0) {
+    status.textContent = `⚠ Te faltan ${missing.length} selección(es) por marcar.`;
+    status.className = 'status';
+    return;
+  }
+  status.textContent = 'Generando PDF...';
+  status.className = 'status ok';
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
+  const W = 215.9, M = 12;
+
+  /* ── HEADER ── */
+  // Fondo azul oscuro
+  doc.setFillColor(13, 27, 62);
+  doc.rect(0, 0, W, 32, 'F');
+  // Franja roja inferior del header
+  doc.setFillColor(192, 57, 43);
+  doc.rect(0, 26, W, 6, 'F');
+
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(17); doc.setFont('helvetica', 'bold');
+  doc.text('COPA MUNDIAL USA, MÉXICO Y CANADÁ 2026', W / 2, 10, { align: 'center' });
+  doc.setFontSize(10); doc.setFont('helvetica', 'normal');
+  doc.text('16avos de Final  –  Quiniela Deportiva', W / 2, 17, { align: 'center' });
+  doc.setFontSize(9);
+  doc.text('MODALIDAD: RESULTADO PRIMER TIEMPO Y RESULTADO FINAL', W / 2, 23, { align: 'center' });
+
+  // Nombre participante sobre la franja roja
+  doc.setFontSize(10); doc.setFont('helvetica', 'bold');
+  doc.text(`Participante: ${name.toUpperCase()}`, W / 2, 30, { align: 'center' });
+
+  let y = 40;
+
+  /* ── LEYENDA ── */
+  doc.setFontSize(8); doc.setFont('helvetica', 'normal'); doc.setTextColor(80, 80, 80);
+  const legItems = [['L', 'Local gana', [219,234,248], [30,64,175]], ['E', 'Empate', [254,243,199], [146,64,14]], ['V', 'Visitante gana', [220,252,231], [22,101,52]]];
+  let lx = M;
+  legItems.forEach(([letter, label, bg, fg]) => {
+    doc.setFillColor(...bg); doc.setDrawColor(180,180,180);
+    doc.roundedRect(lx, y - 3.5, 6, 5.5, 1, 1, 'FD');
+    doc.setTextColor(...fg); doc.setFont('helvetica','bold'); doc.setFontSize(7);
+    doc.text(letter, lx + 3, y + 0.8, { align: 'center' });
+    doc.setTextColor(80,80,80); doc.setFont('helvetica','normal'); doc.setFontSize(7.5);
+    doc.text(label, lx + 8, y + 0.8);
+    lx += 40;
+  });
+  y += 7;
+
+  /* ── COLUMN HEADERS ── */
+  const COL = {
+    n:   M,          nW: 6,
+    hora: M + 7,     horaW: 18,
+    fecha: M + 26,   fechaW: 14,
+    local: M + 41,   localW: 36,
+    vs:   M + 78,    vsW: 6,
+    visit: M + 85,   visitW: 36,
+    ptStart: 145,
+    rfStart: 172,
+    boxW: 8, boxH: 6.5, gap: 1.5,
+  };
+
+  const drawColHeader = () => {
+    doc.setFillColor(230, 236, 245);
+    doc.rect(M - 1, y - 3.5, W - M * 2 + 2, 6, 'F');
+    doc.setFontSize(6.5); doc.setFont('helvetica', 'bold'); doc.setTextColor(26, 95, 168);
+    doc.text('N°',   COL.n,      y + 0.8);
+    doc.text('HORA', COL.hora,   y + 0.8);
+    doc.text('FECHA',COL.fecha,  y + 0.8);
+    doc.text('LOCAL', COL.local, y + 0.8);
+    doc.text('VS',   COL.vs,     y + 0.8);
+    doc.text('VISITANTE', COL.visit, y + 0.8);
+    const ptMid = COL.ptStart + (3 * COL.boxW + 2 * COL.gap) / 2;
+    const rfMid = COL.rfStart + (3 * COL.boxW + 2 * COL.gap) / 2;
+    doc.text('PRIMER TIEMPO', ptMid, y + 0.8, { align: 'center' });
+    doc.text('RESULTADO FINAL', rfMid, y + 0.8, { align: 'center' });
+    y += 4;
+    doc.setDrawColor(200, 210, 225);
+    doc.line(M - 1, y, W - M + 1, y);
+    y += 2;
+  };
+
+  /* ── DRAW MATCH ROW ── */
+  const colColors = {
+    L: { bg:[219,234,248], fg:[30,64,175], bdr:[147,197,253] },
+    E: { bg:[254,243,199], fg:[146,64,14], bdr:[251,191,36] },
+    V: { bg:[220,252,231], fg:[22,101,52], bdr:[134,239,172] },
+    n: { bg:[249,250,251], fg:[107,114,128], bdr:[209,213,219] },
+  };
+
+  const drawRow = (m, idx) => {
+    const rowH = 7.5;
+    const isOdd = idx % 2 === 1;
+    if (isOdd) { doc.setFillColor(248,250,252); doc.rect(M-1, y-0.5, W-M*2+2, rowH, 'F'); }
+
+    doc.setFontSize(7); doc.setFont('helvetica','normal'); doc.setTextColor(100,100,100);
+    doc.text(String(idx + 1), COL.n + 2, y + 4.5, { align: 'center' });
+    doc.setTextColor(26,95,168); doc.setFont('helvetica','bold');
+    doc.text(m.time, COL.hora, y + 4.5);
+    doc.setTextColor(30,132,73); doc.setFont('helvetica','normal');
+    doc.text(m.date, COL.fecha, y + 4.5);
+    doc.setTextColor(26,26,46); doc.setFont('helvetica','bold'); doc.setFontSize(7.5);
+    doc.text(m.local,  COL.local, y + 4.5);
+    doc.setTextColor(150,150,150); doc.setFont('helvetica','normal'); doc.setFontSize(6.5);
+    doc.text('vs', COL.vs, y + 4.5);
+    doc.setTextColor(26,26,46); doc.setFont('helvetica','bold'); doc.setFontSize(7.5);
+    doc.text(m.visit, COL.visit, y + 4.5);
+
+    ['pt','rf'].forEach((field, fi) => {
+      const startX = fi === 0 ? COL.ptStart : COL.rfStart;
+      const chosen = sel[m.id][field];
+      ['L','E','V'].forEach((opt, oi) => {
+        const bx = startX + oi * (COL.boxW + COL.gap);
+        const c = chosen === opt ? colColors[opt] : colColors.n;
+        doc.setFillColor(...c.bg);
+        doc.setDrawColor(...c.bdr);
+        doc.roundedRect(bx, y + 0.3, COL.boxW, COL.boxH, 1, 1, 'FD');
+        doc.setTextColor(...c.fg);
+        doc.setFont('helvetica', chosen === opt ? 'bold' : 'normal');
+        doc.setFontSize(7.5);
+        doc.text(opt, bx + COL.boxW / 2, y + 4.5, { align: 'center' });
+      });
+    });
+
+    doc.setDrawColor(220,225,235);
+    doc.line(M - 1, y + rowH, W - M + 1, y + rowH);
+    y += rowH;
+  };
+
+  /* ── PART 1 ── */
+  const drawPartBadge = (label) => {
+    doc.setFillColor(26, 95, 168);
+    doc.rect(M - 1, y, W - M * 2 + 2, 6, 'F');
+    doc.setTextColor(255,255,255); doc.setFontSize(8); doc.setFont('helvetica','bold');
+    doc.text(label, W / 2, y + 4.2, { align: 'center' });
+    y += 8;
+  };
+
+  drawPartBadge('▶  PARTE 1');
+  drawColHeader();
+  matches.filter(m => m.part === 1).forEach((m, i) => drawRow(m, i));
+
+  y += 4;
+
+  /* ── PART 2 ── */
+  drawPartBadge('▶  PARTE 2');
+  drawColHeader();
+  matches.filter(m => m.part === 2).forEach((m, i) => drawRow(m, i));
+
+  /* ── FOOTER NOTE ── */
+  y += 8;
+  doc.setFillColor(255, 251, 235);
+  doc.setDrawColor(253, 230, 138);
+  doc.roundedRect(M - 1, y - 3, W - M * 2 + 2, 10, 2, 2, 'FD');
+  doc.setTextColor(146, 64, 14); doc.setFontSize(7.5); doc.setFont('helvetica','bold');
+  doc.text('NOTA:', M + 2, y + 2.5);
+  doc.setFont('helvetica','normal');
+  doc.text('El ganador del juego deportivo o polla deportiva dejará al organizador el 10% de la cantidad total de participantes.', M + 13, y + 2.5);
+
+  y += 15;
+  doc.setTextColor(160,160,160); doc.setFontSize(7); doc.setFont('helvetica','italic');
+  doc.text(`Generado: ${new Date().toLocaleString('es-PE')}  |  Participante: ${name}`, W / 2, y, { align: 'center' });
+
+  /* ── SAVE ── */
+  const filename = `Quiniela_${name.replace(/\s+/g,'_').replace(/[^a-zA-Z0-9_\-áéíóúÁÉÍÓÚñÑ]/g,'')}_Mundial2026.pdf`;
+  doc.save(filename);
+  status.textContent = `✅ PDF generado: ${filename}`;
+  status.className = 'status ok';
+}
+</script>
+</body>
+</html>
